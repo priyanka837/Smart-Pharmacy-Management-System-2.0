@@ -438,36 +438,6 @@ h1, h2, h3, h4, h5, h6 {
   flex-shrink: 0;
 }
 
-.lang-switcher {
-  display: flex;
-  background: var(--bg);
-  border: 1px solid var(--border);
-  border-radius: 100px;
-  padding: 3px;
-  gap: 2px;
-}
-
-.lang-btn {
-  padding: 5px 12px;
-  font-size: 12px;
-  font-weight: 700;
-  color: var(--muted);
-  background: transparent;
-  border: none;
-  border-radius: 100px;
-  transition: var(--transition);
-  min-height: 30px;
-  letter-spacing: 0.3px;
-}
-
-.lang-btn.active {
-  background: var(--teal);
-  color: #fff;
-  box-shadow: 0 1px 4px rgba(7,137,167,0.3);
-}
-
-.lang-btn:hover:not(.active) { color: var(--text); background: var(--border); }
-
 .nav-auth {
   display: flex;
   align-items: center;
@@ -3125,6 +3095,25 @@ h1, h2, h3, h4, h5, h6 {
   color: var(--muted);
   line-height: 1.5;
   flex: 1;
+}
+
+.med-pharmacy-label {
+  margin-top: 6px;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.med-pharmacy-select {
+  width: 100%;
+  min-width: 0;
+  padding: 9px 10px;
+  color: var(--text);
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  font: inherit;
+  font-size: 12px;
 }
 
 .med-card-footer {
@@ -5833,30 +5822,6 @@ body.app-mode .app-sidebar { display: flex; }
   display: flex;
   flex-direction: column;
   gap: 8px;
-}
-
-.app-sidebar-lang {
-  display: flex;
-  gap: 6px;
-}
-
-.app-lang-btn {
-  flex: 1;
-  padding: 6px 0;
-  border-radius: 8px;
-  border: 1px solid rgba(255,255,255,0.15);
-  background: transparent;
-  color: rgba(255,255,255,0.5);
-  font-size: 12px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: background 0.15s, color 0.15s;
-}
-
-.app-lang-btn.active, .app-lang-btn:hover {
-  background: rgba(7,137,167,0.2);
-  color: #0789a7;
-  border-color: rgba(7,137,167,0.4);
 }
 
 .app-logout-btn,
