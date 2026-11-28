@@ -1,0 +1,11 @@
+# Dependencies
+Backend/node_modules/
+**/node_modules/
+
+# Secrets
+Backend/.env
+**/.env
+
+# Logs
+*.log
+npm-debug.log*
