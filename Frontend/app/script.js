@@ -583,6 +583,31 @@ function switchTab(tab) {
   if (logForm) logForm.style.display = isRegister ? 'none' : 'block';
 }
 
+function switchRegisterType(type) {
+  const isPharmacy = type === 'pharmacy';
+  const patientFields = document.getElementById('patientRegFields');
+  const pharmacyFields = document.getElementById('pharmacyRegFields');
+  const patientTab = document.getElementById('regTypePatient');
+  const pharmacyTab = document.getElementById('regTypePharmacy');
+  const title = document.getElementById('regTitle');
+  const subtitle = document.getElementById('regSubtitle');
+
+  if (patientFields) patientFields.style.display = isPharmacy ? 'none' : 'block';
+  if (pharmacyFields) pharmacyFields.style.display = isPharmacy ? 'block' : 'none';
+  if (patientTab) {
+    patientTab.classList.toggle('active', !isPharmacy);
+    patientTab.setAttribute('aria-pressed', String(!isPharmacy));
+  }
+  if (pharmacyTab) {
+    pharmacyTab.classList.toggle('active', isPharmacy);
+    pharmacyTab.setAttribute('aria-pressed', String(isPharmacy));
+  }
+  if (title) title.textContent = isPharmacy ? 'Register your pharmacy' : 'Create your account';
+  if (subtitle) subtitle.textContent = isPharmacy
+    ? 'Create a pharmacy account to manage medicines and orders.'
+    : 'Step into the future of intelligent health.';
+}
+
 async function doRegister() {
   const name  = document.getElementById('regName').value.trim();
   const email = document.getElementById('regEmail').value.trim();
@@ -629,6 +654,44 @@ async function doRegister() {
     if (pending) pending.style.display = 'none';
     setTimeout(() => { showPage('page-chat'); initChat(); setTimeout(() => sendMsgText(query), 400); }, 800);
   }
+}
+
+async function doPharmacyRegister() {
+  const name = document.getElementById('pharmacyRegName').value.trim();
+  const email = document.getElementById('pharmacyRegEmail').value.trim();
+  const address = document.getElementById('pharmacyRegAddress').value.trim();
+  const phone = document.getElementById('pharmacyRegPhone').value.trim();
+  const pass = document.getElementById('pharmacyRegPass').value;
+  const pass2 = document.getElementById('pharmacyRegPass2').value;
+
+  if (!name || !email || !address || !pass || !pass2) {
+    showToast('Please fill in all required fields.', 'warn');
+    return;
+  }
+  if (pass !== pass2) {
+    showToast('Passwords do not match.', 'warn');
+    return;
+  }
+  if (pass.length < 6) {
+    showToast('Password must be at least 6 characters.', 'warn');
+    return;
+  }
+
+  const btn = document.querySelector('#pharmacyRegFields .auth-submit-btn');
+  if (btn) { btn.disabled = true; btn.style.opacity = '0.7'; }
+  const { ok, data } = await apiCall('POST', '/api/auth/register/pharmacy', {
+    name, email, password: pass, address, phone,
+  });
+  if (btn) { btn.disabled = false; btn.style.opacity = '1'; }
+
+  if (!ok || !data.token || !data.user) {
+    showToast(data.error === 'Email already registered'
+      ? 'This email is already registered. Try signing in.'
+      : `Could not create pharmacy account: ${data.error || 'Please try again.'}`, 'warn');
+    return;
+  }
+
+  saveSession(data.token, data.user);
 }
 
 async function doLogin() {
