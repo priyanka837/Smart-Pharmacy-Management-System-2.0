@@ -1063,6 +1063,8 @@ async function sendMsgText(text) {
     removeTyping(typingEl);
     if (ok && data.response) {
       addBotMsg(data.response);
+    } else if (data.error) {
+      addBotMsg(data.error);
     } else {
       addBotMsg(_localAIReply(text));
     }
