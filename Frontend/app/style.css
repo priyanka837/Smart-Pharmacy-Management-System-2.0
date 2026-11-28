@@ -6155,6 +6155,10 @@ body:not(.app-mode) .app-topbar  { display: none !important; }
   box-shadow: var(--shadow-sm);
 }
 
+.auth-register-types {
+  margin: 0 0 20px;
+}
+
 .auth-field-group {
   margin-bottom: 16px;
 }
