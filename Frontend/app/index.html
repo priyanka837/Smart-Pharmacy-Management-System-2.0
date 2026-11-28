@@ -698,9 +698,15 @@
 
           <!-- Register Form -->
           <div id="regForm">
-            <h2 class="auth-form-title" data-i18n="authSubReg">Create your account</h2>
-            <p class="auth-form-sub">Step into the future of intelligent health.</p>
+            <h2 class="auth-form-title" id="regTitle" data-i18n="authSubReg">Create your account</h2>
+            <p class="auth-form-sub" id="regSubtitle">Step into the future of intelligent health.</p>
 
+            <div class="auth-tabs auth-register-types" aria-label="Account type">
+              <button class="auth-tab active" id="regTypePatient" type="button" aria-pressed="true" onclick="switchRegisterType('patient')">Patient</button>
+              <button class="auth-tab" id="regTypePharmacy" type="button" aria-pressed="false" onclick="switchRegisterType('pharmacy')">Pharmacy</button>
+            </div>
+
+            <div id="patientRegFields">
             <div class="auth-field-group">
               <label class="auth-field-label" data-i18n="fullName">Full Name</label>
               <div class="auth-field-wrap">
@@ -734,6 +740,56 @@
               <span data-i18n="register">Create Account</span>
               <span class="material-symbols-outlined" style="font-size:18px">arrow_forward</span>
             </button>
+            </div>
+
+            <div id="pharmacyRegFields" style="display:none">
+              <div class="auth-field-group">
+                <label class="auth-field-label" for="pharmacyRegName">Pharmacy Name</label>
+                <div class="auth-field-wrap">
+                  <input class="auth-field-input" id="pharmacyRegName" type="text" placeholder="Enter pharmacy name" autocomplete="organization">
+                  <span class="material-symbols-outlined auth-field-icon">local_pharmacy</span>
+                </div>
+              </div>
+              <div class="auth-field-group">
+                <label class="auth-field-label" for="pharmacyRegEmail">Email Address</label>
+                <div class="auth-field-wrap">
+                  <input class="auth-field-input" id="pharmacyRegEmail" type="email" placeholder="name@example.com" autocomplete="email">
+                  <span class="material-symbols-outlined auth-field-icon">mail</span>
+                </div>
+              </div>
+              <div class="auth-field-group">
+                <label class="auth-field-label" for="pharmacyRegAddress">Pharmacy Address</label>
+                <div class="auth-field-wrap">
+                  <input class="auth-field-input" id="pharmacyRegAddress" type="text" placeholder="Enter pharmacy address" autocomplete="street-address">
+                  <span class="material-symbols-outlined auth-field-icon">location_on</span>
+                </div>
+              </div>
+              <div class="auth-field-group">
+                <label class="auth-field-label" for="pharmacyRegPhone">Phone (optional)</label>
+                <div class="auth-field-wrap">
+                  <input class="auth-field-input" id="pharmacyRegPhone" type="tel" placeholder="Phone number" autocomplete="tel">
+                  <span class="material-symbols-outlined auth-field-icon">call</span>
+                </div>
+              </div>
+              <div class="auth-field-group">
+                <label class="auth-field-label" for="pharmacyRegPass">Password</label>
+                <div class="auth-field-wrap">
+                  <input class="auth-field-input" id="pharmacyRegPass" type="password" placeholder="At least 6 characters" autocomplete="new-password">
+                  <span class="material-symbols-outlined auth-field-icon">lock</span>
+                </div>
+              </div>
+              <div class="auth-field-group">
+                <label class="auth-field-label" for="pharmacyRegPass2">Confirm Password</label>
+                <div class="auth-field-wrap">
+                  <input class="auth-field-input" id="pharmacyRegPass2" type="password" placeholder="Re-enter password" autocomplete="new-password">
+                  <span class="material-symbols-outlined auth-field-icon">lock_reset</span>
+                </div>
+              </div>
+              <button class="auth-submit-btn" onclick="doPharmacyRegister()">
+                <span>Create Pharmacy Account</span>
+                <span class="material-symbols-outlined" style="font-size:18px">arrow_forward</span>
+              </button>
+            </div>
 
             <div class="auth-divider"><span>Or continue with</span></div>
             <div class="auth-social-row">
@@ -2150,3 +2206,4 @@
   <script src="script.js"></script>
 </body>
 </html>
+
