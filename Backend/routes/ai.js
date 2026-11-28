@@ -3,7 +3,12 @@ const { GoogleGenerativeAI } = require('@google/generative-ai');
 const ChatMessage = require('../models/ChatMessage');
 const auth        = require('../middleware/auth');
 
-const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
+const AI_PROVIDER = (process.env.AI_PROVIDER || 'gemini').trim().toLowerCase();
+const OLLAMA_URL = (process.env.OLLAMA_URL || 'http://127.0.0.1:11434').replace(/\/$/, '');
+const OLLAMA_MODEL = process.env.OLLAMA_MODEL || 'qwen3:1.7b';
+const genAI = process.env.GEMINI_API_KEY
+  ? new GoogleGenerativeAI(process.env.GEMINI_API_KEY)
+  : null;
 
 const SYSTEM_PROMPTS = {
   en: `You are MediSphere's Medical AI Assistant. Help users understand their symptoms and provide general health guidance.
@@ -59,6 +64,62 @@ router.post('/chat', auth, async (req, res) => {
     .limit(10)
     .then(msgs => msgs.reverse());
 
+  const systemPrompt = SYSTEM_PROMPTS[userLang] || SYSTEM_PROMPTS.en;
+
+  if (AI_PROVIDER === 'ollama') {
+    const chatMessages = [
+      { role: 'system', content: `${systemPrompt}\nAnswer in the same language as the user's message.` },
+      ...history.slice(0, -1).map(m => ({
+        role: m.role === 'model' ? 'assistant' : 'user',
+        content: m.text,
+      })),
+      { role: 'user', content: message },
+    ];
+
+    try {
+      const response = await fetch(`${OLLAMA_URL}/api/chat`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          model: OLLAMA_MODEL,
+          messages: chatMessages,
+          stream: false,
+          think: false,
+          keep_alive: '15m',
+          options: { temperature: 0.4, num_predict: 256, num_ctx: 4096, num_thread: 4 },
+        }),
+        signal: AbortSignal.timeout(120_000),
+      });
+
+      if (response.status === 404) {
+        return res.status(503).json({ error: `Local AI model ${OLLAMA_MODEL} is not downloaded yet. Start Ollama and download the model, then try again.` });
+      }
+      if (!response.ok) {
+        console.error(`Ollama chat error: HTTP ${response.status}`);
+        return res.status(503).json({ error: 'The local AI service could not answer. Please check that Ollama is running.' });
+      }
+
+      const result = await response.json();
+      const aiText = result.message?.content?.trim();
+      if (!aiText) throw new Error('Ollama returned an empty response');
+
+      await ChatMessage.create({ userId, role: 'model', text: aiText, lang: userLang });
+      return res.json({ response: aiText, model: OLLAMA_MODEL, provider: 'ollama' });
+    } catch (err) {
+      const isUnavailable = err.cause?.code === 'ECONNREFUSED'
+        || err.cause?.code === 'ENOTFOUND'
+        || err.name === 'TimeoutError';
+      console.error('Ollama chat error:', err.message);
+      return res.status(503).json({ error: isUnavailable
+        ? 'Ollama is not running yet. Start Ollama, then send your message again.'
+        : 'The local AI service could not answer. Please try again.' });
+    }
+  }
+
+  if (AI_PROVIDER !== 'gemini' || !genAI) {
+    return res.status(503).json({ error: 'AI provider is not configured. Set AI_PROVIDER to ollama or gemini.' });
+  }
+
   // Try models in order — fallback chain for rate limits & API key access
   const MODEL_CHAIN = [
     'gemini-2.0-flash',
@@ -73,7 +134,6 @@ router.post('/chat', auth, async (req, res) => {
         generationConfig: { maxOutputTokens: 512, temperature: 0.7 },
       });
 
-      const systemPrompt = SYSTEM_PROMPTS[userLang] || SYSTEM_PROMPTS.en;
       const chatHistory  = history.slice(0, -1).map(m => ({
         role:  m.role,
         parts: [{ text: m.text }],
